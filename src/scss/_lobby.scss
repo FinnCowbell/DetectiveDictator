@@ -110,13 +110,6 @@ $backdrop-color: rgb(198, 198, 198);
       margin-right: auto;
       color: $hitler-red;
 
-      input {
-        position: fixed;
-        z-index: -1;
-        top: -100px;
-        left: -100px;
-      }
-
       font-family: $header-stack;
       font-size: 1.25em;
 

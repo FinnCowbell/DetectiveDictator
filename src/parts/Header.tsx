@@ -3,45 +3,27 @@ import getTitle from "./getTitle";
 import { useSocketContext } from "../SocketContext";
 
 const Header: React.FC = () => {
-  const { lobbyID } = useSocketContext();
-  const [shareSupported, setShareSupported] = React.useState(false);
-  const url = React.useRef<HTMLInputElement>(null);
-  const tooltip = React.useRef<HTMLDivElement>(null);
+  const { lobbyID, setAlertMessage } = useSocketContext();
+  const [copiedLobby, setCopiedLobby] = React.useState<string>();
+  const shareSupported = typeof navigator.share === "function";
 
-  React.useEffect(() => {
-    setShareSupported(!!navigator.share);
-  }, []);
-
-  const getLobbyURL = () => {
-    const url = new URL(window.location.origin + window.location.pathname);
-    url.searchParams.set('lobby', lobbyID!);
-    return url.toString();
-  };
-
-  const shareURL = () => {
-    void navigator.share({
-      title: `Secret Hitler Lobby ${lobbyID}`,
-      url: getLobbyURL()
-    }).catch(() => { });
-  }
-
-  const copyLobbyURL = () => {
-    url.current!.select();
-    url.current!.setSelectionRange(0, 9999);
-    navigator.clipboard.writeText(url.current!.value);
-    tooltip.current!.innerHTML = "Copied!";
-  }
-
-  const onShareClick = React.useCallback(() => {
-    if (shareSupported) {
-      void shareURL();
-    } else {
-      void copyLobbyURL();
+  const onShareClick = async () => {
+    if (!lobbyID) return;
+    const url = new URL(window.location.href);
+    url.search = new URLSearchParams({ lobby: lobbyID }).toString();
+    url.hash = "";
+    try {
+      if (shareSupported) {
+        await navigator.share({ title: `Secret Hitler Lobby ${lobbyID}`, text: url.href });
+      } else {
+        await navigator.clipboard.writeText(url.href);
+        setCopiedLobby(lobbyID);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setAlertMessage(`Couldn't share the invite. Lobby link: ${url.href}`);
     }
-  }, [shareSupported]);
-
-
-  const tooltipString = shareSupported ? "Invite" : "Copy URL";
+  };
 
   return (
     <div className="site-header">
@@ -51,17 +33,13 @@ const Header: React.FC = () => {
       {lobbyID && (
         <div
           className="lobby-title"
-          onMouseLeave={() => tooltip.current!.innerHTML = tooltipString}
+          onMouseLeave={() => setCopiedLobby(undefined)}
         >
-          <input
-            ref={url}
-            className="hidden-url"
-            readOnly={true}
-            value={getLobbyURL()}
-          />
           <h3 className="lobby-id">
             Lobby: {lobbyID}
-            <span className="tooltip" onClick={onShareClick} ref={tooltip}>{tooltipString}</span>
+            <span className="tooltip" onClick={onShareClick}>
+              {shareSupported ? "Invite" : copiedLobby === lobbyID ? "Copied!" : "Copy URL"}
+            </span>
           </h3>
         </div>
       )}
