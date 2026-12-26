@@ -28,7 +28,9 @@ Whereas a website such as secrethitler.io was made to provide to a community of 
 
 ## Usage
 
-On mobile, your own tile always looks Liberal while the eye is released so nearby players can't tell your role. Hold the eye for 0.4 seconds to see your real role and any roles you know. Fascists see the whole team; Hitler sees teammates only in 5–6 player games.
+On mobile, your own tile looks Liberal (blue) while the eye is released so nearby players can't tell your role. Hold the eye for 0.4 seconds to reveal roles by color: blue for Liberal, orange for Fascist, and red for Hitler. Fascists see the whole team; Hitler sees teammates only in 5–6 player games.
+
+Supported mobile browsers vibrate briefly when you need to act or vote. Keep the game in the foreground and interact with the page first. No installation is required.
 
 After running `yarn install`, you can run the following yarn/npm scripts:
 

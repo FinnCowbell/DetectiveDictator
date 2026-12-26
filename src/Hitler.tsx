@@ -68,6 +68,19 @@ const MobileLayout: React.FC = () => {
     you
   } = gameDetails;
 
+  const pendingVote = playerAction === GameEvents.CHANCELLOR_VOTE &&
+    !gameDetails.uiInfo.voted[you.PID] && gameDetails.votes?.[you.PID] === undefined;
+  const pendingAction = you.alive && !gameDetails.spectating &&
+    (pendingVote || playerAction.startsWith("your ")) ? playerAction : null;
+  const lastAction = React.useRef<PlayerAction | null>(null);
+
+  React.useEffect(() => {
+    if (pendingAction && pendingAction !== lastAction.current && !document.hidden) {
+      navigator.vibrate?.(200);
+    }
+    lastAction.current = pendingAction;
+  }, [pendingAction]);
+
   // Start on the player screen
   React.useEffect(() => {
     playerScreen.current?.scrollIntoView({ behavior: 'instant', block: 'center' });

@@ -196,13 +196,6 @@ export default class PlayerSidebar extends React.Component<Props, State> {
                 {voteStatus == "sent" && <Decoration src={sent} />}
               </div>
               <h2 className="username">{players[PID].username}</h2>
-              {this.props.isMobile && (
-                <span className="role-label">
-                  {isYou && "You"}
-                  {isYou && membershipClass !== "unknown" && " - "}
-                  {membershipClass !== "unknown" && membershipClass}
-                </span>
-              )}
             </div>
           </div>
         </div >
