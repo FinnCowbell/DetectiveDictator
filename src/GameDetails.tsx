@@ -134,8 +134,8 @@ export const GameContextProvider: React.FC<IGameContextProviderProps> = ({ child
   }, [socket, clearUIInfo, recieveUIInfo]);
 
   const privateRounds = useMemo(() =>
-    isMobile && !privateInfo && rounds ? filterPrivateInfo(rounds) : rounds,
-    [isMobile, privateInfo, rounds]);
+    isMobile && !privateInfo && rounds ? filterPrivateInfo(rounds, yourPid) : rounds,
+    [isMobile, privateInfo, rounds, yourPid]);
 
   const currentRound: Round | undefined = useMemo(() => privateRounds?.[privateRounds.length - 1], [privateRounds]);
 

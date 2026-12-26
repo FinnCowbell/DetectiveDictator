@@ -28,7 +28,7 @@ Whereas a website such as secrethitler.io was made to provide to a community of 
 
 ## Usage
 
-On mobile, press and hold the eye on the player screen for 0.4 seconds to see your role and any roles you know. Release to hide them. Fascists see the whole team; Hitler sees teammates only in 5–6 player games.
+On mobile, your own tile always looks Liberal while the eye is released so nearby players can't tell your role. Hold the eye for 0.4 seconds to see your real role and any roles you know. Fascists see the whole team; Hitler sees teammates only in 5–6 player games.
 
 After running `yarn install`, you can run the following yarn/npm scripts:
 
