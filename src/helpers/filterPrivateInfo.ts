@@ -1,8 +1,8 @@
 import { Round } from "../model/GameState";
-import { PID, Player } from "../model/Player";
+import { Membership } from "../model/Membership";
 
 // From all nested player objects (you, players, etc.), remove the membership field
-export function filterPrivateInfo(rounds: Round[], yourPID?: PID): Round[] {
+export function filterPrivateInfo(rounds: Round[]): Round[] {
 
   const currentRound = rounds[rounds.length - 1];
   const currentState = currentRound.states[currentRound.states.length - 1];
@@ -10,40 +10,14 @@ export function filterPrivateInfo(rounds: Round[], yourPID?: PID): Round[] {
     return rounds;
   }
 
-  return rounds.map((round: Round) => {
-    const {
-      players,
-      states,
-      ...rest
-    } = round;
-    const newPlayers = Object.fromEntries(Object.values(players).map((player: Player) => {
-      const {
-        PID,
-        ...rest
-      } = player;
-      return [PID, {
-        ...rest,
-        PID,
-        membership: PID === yourPID ? 0 : -1,
-      }]
-    }));
-    const newStates = states.map((state) => {
-      const {
-        you,
-        ...rest
-      } = state;
-      return you === undefined ? state : {
-        ...rest,
-        you: {
-          ...you,
-          membership: yourPID === undefined ? 0 : -1,
-        }
-      }
-    });
-    return {
-      ...rest,
-      players: newPlayers,
-      states: newStates,
-    } as Round
-  });
+  return rounds.map(round => ({
+    ...round,
+    players: Object.fromEntries(Object.values(round.players).map(player => [
+      player.PID, { ...player, membership: Membership.Unknown },
+    ])),
+    states: round.states.map(state => state.you ? {
+      ...state,
+      you: { ...state.you, membership: Membership.Unknown },
+    } : state),
+  }));
 };

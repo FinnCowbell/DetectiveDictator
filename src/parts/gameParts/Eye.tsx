@@ -3,37 +3,47 @@ import eye from "../../media/eye.png";
 import { css } from "../../helpers/css";
 
 export const Eye: React.FC<{ toggle: (arg: boolean) => void }> = ({ toggle }) => {
-  // toggle(true) is called after the button has been held for more than 500ms. 
-  // toggle(false) is called after the button has been released.
-
   const [pressed, setPressed] = useState(false);
   const [holding, setHolding] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const handleMouseDown = React.useCallback(() => {
+  const start = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0 || timeout.current !== null) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
     setPressed(true);
     timeout.current = setTimeout(() => {
       setHolding(true);
       toggle(true);
     }, 400);
-  }, []);
-  const handleMouseUp = React.useCallback(() => {
-    timeout.current && clearTimeout(timeout.current);
+  };
+  const release = React.useCallback(() => {
+    if (timeout.current === null) return;
+    clearTimeout(timeout.current);
+    timeout.current = null;
     toggle(false);
     setPressed(false);
     setHolding(false);
-  }, []);
+  }, [toggle]);
+
+  React.useEffect(() => {
+    window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", release);
+    return () => {
+      window.removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", release);
+      release();
+    };
+  }, [release]);
 
   return (
     <div
       className={css('eye', { 'holding': holding, 'pressed': !holding && pressed })}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
-      onTouchEnd={handleMouseUp}
-      onTouchStart={handleMouseDown}
+      onPointerDown={start}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={release}
     >
       <div>
-        <img style={{ touchAction: "none" }} draggable={false} src={eye} />
+        <img draggable={false} src={eye} alt="Hold to reveal roles" />
       </div>
     </div>
   );

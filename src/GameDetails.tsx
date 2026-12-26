@@ -47,7 +47,7 @@ export const GameContextProvider: React.FC<IGameContextProviderProps> = ({ child
   const [rounds, setRounds] = useState<Round[] | undefined>();
   const [uiInfo, setUIInfo] = useState<UIInfo>(EMPTY_UI_INFO);
   const isMobile = useIsMobile();
-  const [privateInfo, setPrivateInfo] = useState(!isMobile);
+  const [privateInfo, setPrivateInfo] = useState(false);
 
   const clearUIInfo = useCallback(() => {
     setUIInfo(EMPTY_UI_INFO);
@@ -133,7 +133,9 @@ export const GameContextProvider: React.FC<IGameContextProviderProps> = ({ child
     }
   }, [socket, clearUIInfo, recieveUIInfo]);
 
-  const privateRounds = useMemo(() => { if (privateInfo || !rounds) return rounds; else return filterPrivateInfo(rounds, yourPid); }, [privateInfo, rounds, yourPid]);
+  const privateRounds = useMemo(() =>
+    isMobile && !privateInfo && rounds ? filterPrivateInfo(rounds) : rounds,
+    [isMobile, privateInfo, rounds]);
 
   const currentRound: Round | undefined = useMemo(() => privateRounds?.[privateRounds.length - 1], [privateRounds]);
 
